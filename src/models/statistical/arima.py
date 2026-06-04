@@ -32,25 +32,38 @@ class AutoARIMAForecaster(BaseForecaster):
 
     def fit(self, train: pd.DataFrame) -> "AutoARIMAForecaster":
         series = train["target"].values
-        self._model = pm.auto_arima(
-            series,
-            m=self.m,
-            information_criterion=self.information_criterion,
-            max_p=self.max_p,
-            max_q=self.max_q,
-            max_P=self.max_P,
-            max_Q=self.max_Q,
-            stepwise=self.stepwise,
-            n_jobs=self.n_jobs,
-            error_action="ignore",
-            suppress_warnings=True,
-            **self.kwargs,
-        )
+        try:
+            self._model = pm.auto_arima(
+                series,
+                m=self.m,
+                information_criterion=self.information_criterion,
+                max_p=self.max_p,
+                max_q=self.max_q,
+                max_P=self.max_P,
+                max_Q=self.max_Q,
+                stepwise=self.stepwise,
+                n_jobs=self.n_jobs,
+                error_action="ignore",
+                suppress_warnings=True,
+                **self.kwargs,
+            )
+        except Exception:
+            self._model = pm.auto_arima(
+                series,
+                seasonal=False,
+                information_criterion=self.information_criterion,
+                max_p=self.max_p,
+                max_q=self.max_q,
+                stepwise=self.stepwise,
+                n_jobs=self.n_jobs,
+                error_action="ignore",
+                suppress_warnings=True,
+                **{k: v for k, v in self.kwargs.items() if k not in ("max_P", "max_Q")},
+            )
         return self
 
     def predict(self, horizon: int) -> np.ndarray:
-        forecasts, _ = self._model.predict(n_periods=horizon, return_conf_int=True)
-        return forecasts
+        return self._model.predict(n_periods=horizon)
 
     def predict_interval(self, horizon: int, alpha: float = 0.05) -> tuple[np.ndarray, np.ndarray]:
         _, conf_int = self._model.predict(n_periods=horizon, return_conf_int=True, alpha=alpha)

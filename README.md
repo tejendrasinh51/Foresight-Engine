@@ -229,6 +229,20 @@ python -m uvicorn src.serving.app:app --host 0.0.0.0 --port 8000 --reload
 
 Open **http://localhost:8000/docs** in your browser to access the interactive API documentation.
 
+### Quick Reference
+
+| Command | What it does |
+|---|---|
+| `python -m pytest tests/ -v` | Run all 35 tests |
+| `python -m uvicorn src.serving.app:app --host 0.0.0.0 --port 8000 --reload` | Start API server |
+| `python pipelines/scripts/train.py --config config/base.yaml` | Train all models |
+| `python pipelines/scripts/evaluate.py --model xgboost --horizon 14` | Evaluate a model |
+| `pip install <package>` | Install a missing dependency |
+| `netstat -ano \| findstr :8000` | Find process on port 8000 |
+| `taskkill /PID <PID> /F` | Kill a process by PID |
+
+If port 8000 is already in use, run `netstat -ano | findstr :8000` to find the PID, then `taskkill /PID <PID> /F`, or use a different port: `--port 8001`.
+
 ---
 
 ## 📡 API Reference
@@ -470,4 +484,4 @@ Distributed under the MIT License. See `LICENSE` for more information.
   <br><br>
   <sub>© 2026 Tejendrasinh Sisodia — Foresight Engine. All rights reserved.</sub>
 </p>
-"# Foresight-Engine" 
+
