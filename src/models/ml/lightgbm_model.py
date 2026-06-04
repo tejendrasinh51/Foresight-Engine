@@ -36,7 +36,13 @@ class LightGBMForecaster(BaseForecaster):
     def _build_features(self, df: pd.DataFrame) -> pd.DataFrame:
         df = create_lag_features(df, "target", self.lags)
         df = create_rolling_features(df, "target", self.rolling_windows)
-        return df.dropna()
+        numeric_cols = df.select_dtypes(include=["number"]).columns.tolist()
+        for c in ["date", "target", "entity_id"]:
+            if c in numeric_cols:
+                numeric_cols.remove(c)
+        keep = numeric_cols + ["date", "target"]
+        keep = [c for c in keep if c in df.columns]
+        return df[keep].dropna()
 
     def fit(self, train: pd.DataFrame) -> "LightGBMForecaster":
         df = self._build_features(train.copy())

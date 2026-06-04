@@ -63,7 +63,7 @@ class TimeSeriesPreprocessor(BaseEstimator, TransformerMixin):
         else:
             return df
 
-        df["is_outlier"] = (df["target"] < lower) | (df["target"] > upper)
-        df.loc[df["is_outlier"], "target"] = np.nan
+        is_outlier = (df["target"] < lower) | (df["target"] > upper)
+        df.loc[is_outlier, "target"] = np.nan
         df["target"] = df["target"].interpolate(method="time")
         return df
