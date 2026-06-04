@@ -1,0 +1,31 @@
+data:
+  raw_path: data/raw
+  processed_path: data/processed
+
+preprocessing:
+  log_transform: false
+
+models:
+  ml:
+    xgboost:
+      n_estimators: 300
+    lightgbm:
+      n_estimators: 300
+  deep_learning:
+    lstm:
+      epochs: 50
+
+training:
+  n_trials: 20
+  cv_folds: 3
+
+serving:
+  host: 0.0.0.0
+  port: 8000
+  workers: 2
+  cache_ttl: 1800
+
+monitoring:
+  drift_threshold: 0.2
+  performance_threshold: 0.2
+  reference_update_days: 60

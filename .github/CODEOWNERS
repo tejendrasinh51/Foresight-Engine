@@ -1,0 +1,20 @@
+# Global owners
+* @ml-platform-team
+
+# CI/CD configuration
+.github/ @devops-team
+
+# Data pipeline
+src/data/ @data-engineers
+
+# Model implementations
+src/models/ @ml-engineers @data-scientists
+
+# API serving
+src/serving/ @backend-engineers @ml-engineers
+
+# Infrastructure
+infra/ @devops-team
+
+# Configuration
+config/ @ml-platform-team

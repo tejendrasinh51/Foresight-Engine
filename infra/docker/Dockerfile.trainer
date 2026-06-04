@@ -1,0 +1,26 @@
+FROM python:3.11-slim AS builder
+WORKDIR /app
+
+RUN pip install poetry==1.7.1
+COPY pyproject.toml poetry.lock ./
+RUN poetry export -f requirements.txt --without-hashes --without dev --with ml,deep-learning > requirements.txt
+
+FROM python:3.11-slim AS runtime
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgomp1 && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /app/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY src/ ./src/
+COPY config/ ./config/
+COPY pipelines/ ./pipelines/
+COPY data/ ./data/
+
+ENV PYTHONPATH=/app
+ENV PYTHONUNBUFFERED=1
+
+CMD ["python", "pipelines/scripts/train.py", "--config", "config/production.yaml", "--mlflow"]

@@ -1,0 +1,34 @@
+data:
+  raw_path: data/raw
+  processed_path: data/processed
+  interim_path: data/interim
+
+preprocessing:
+  log_transform: false
+
+models:
+  statistical:
+    arima:
+      stepwise: true
+  ml:
+    xgboost:
+      n_estimators: 100
+    lightgbm:
+      n_estimators: 100
+  deep_learning:
+    lstm:
+      epochs: 5
+
+training:
+  n_trials: 5
+  cv_folds: 2
+
+serving:
+  host: 0.0.0.0
+  port: 8000
+  workers: 1
+  cache_ttl: 60
+
+monitoring:
+  drift_threshold: 0.3
+  performance_threshold: 0.3

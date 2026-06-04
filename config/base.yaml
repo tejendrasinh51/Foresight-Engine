@@ -1,0 +1,108 @@
+data:
+  raw_path: data/raw
+  processed_path: data/processed
+  interim_path: data/interim
+  external_path: data/external
+  target_column: target
+  date_column: date
+  entity_id_column: entity_id
+  freq: D
+
+preprocessing:
+  imputation_method: interpolate
+  outlier_method: iqr
+  outlier_threshold: 3.0
+  log_transform: false
+  test_size: 0.1
+  val_size: 0.1
+  gap: 0
+
+features:
+  lags: [1, 2, 3, 7, 14, 21, 28]
+  rolling_windows: [7, 14, 28]
+  rolling_funcs: ["mean", "std", "min", "max"]
+  ewm_spans: [7, 14, 28]
+  fourier_orders:
+    yearly: 10
+    weekly: 3
+    daily: 5
+  calendar:
+    country: IN
+    include_holidays: true
+
+models:
+  statistical:
+    arima:
+      max_p: 5
+      max_q: 5
+      max_P: 2
+      max_Q: 2
+      m: 7
+      stepwise: true
+      information_criterion: aic
+    prophet:
+      yearly_seasonality: true
+      weekly_seasonality: true
+      daily_seasonality: false
+      seasonality_mode: additive
+
+  ml:
+    xgboost:
+      n_estimators: 500
+      learning_rate: 0.05
+      max_depth: 6
+      subsample: 0.8
+      colsample_bytree: 0.8
+      min_child_weight: 5
+      reg_alpha: 0.1
+      reg_lambda: 1.0
+    lightgbm:
+      n_estimators: 500
+      learning_rate: 0.05
+      max_depth: 6
+      num_leaves: 31
+      subsample: 0.8
+      colsample_bytree: 0.8
+      reg_alpha: 0.1
+      reg_lambda: 1.0
+
+  deep_learning:
+    lstm:
+      lookback: 60
+      horizon: 14
+      hidden_size: 128
+      num_layers: 2
+      dropout: 0.2
+      epochs: 100
+      batch_size: 32
+      learning_rate: 0.001
+      patience: 15
+    tft:
+      hidden_size: 64
+      attention_head_size: 4
+      dropout: 0.1
+      hidden_continuous_size: 16
+      max_encoder_length: 60
+      max_prediction_length: 14
+      epochs: 50
+      batch_size: 64
+
+training:
+  n_trials: 50
+  cv_folds: 3
+  horizon: 14
+  optuna_storage: sqlite:///optuna.db
+
+serving:
+  host: 0.0.0.0
+  port: 8000
+  workers: 4
+  cache_ttl: 3600
+  max_horizon: 365
+  min_history: 30
+
+monitoring:
+  drift_threshold: 0.2
+  performance_threshold: 0.2
+  reference_update_days: 90
+  alert_webhook: ""

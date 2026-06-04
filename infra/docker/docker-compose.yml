@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.9.2
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:///mlflow/mlflow.db --default-artifact-root /mlflow/artifacts
+    networks:
+      - ts-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - ts-network
+
+  forecasting-api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.api
+    ports:
+      - "8000:8000"
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - REDIS_URL=redis://redis:6379/0
+      - JWT_SECRET=change-me-in-production
+      - LOG_LEVEL=INFO
+    depends_on:
+      - mlflow
+      - redis
+    networks:
+      - ts-network
+
+  forecasting-trainer:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.trainer
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - mlflow
+    networks:
+      - ts-network
+
+volumes:
+  mlflow_data:
+
+networks:
+  ts-network:
+    driver: bridge

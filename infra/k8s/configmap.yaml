@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ts-forecasting-config
+  namespace: ml-platform
+data:
+  MLFLOW_TRACKING_URI: "http://mlflow-service:5000"
+  REDIS_URL: "redis://redis-service:6379/0"
+  LOG_LEVEL: "INFO"
+  CHAMPION_MODEL_ALIAS: "champion"
+  PREDICTION_CACHE_TTL: "3600"
+  API_HOST: "0.0.0.0"
+  API_PORT: "8000"
+  API_WORKERS: "4"
